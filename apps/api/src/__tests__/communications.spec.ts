@@ -237,7 +237,12 @@ describe('communications', () => {
 
     const dash = await agent.get('/api/disponibilidade/dashboard');
     expect(dash.status).toBe(200);
-    expect(dash.body.daysCommunicatedInYear).toBe(7);
+    // Só conta o que começa no ano corrente: em dezembro a segunda comunicação cai no ano seguinte.
+    const inThisYear = (start: string, days: number) =>
+      start.slice(0, 4) === today.slice(0, 4) ? days : 0;
+    expect(dash.body.daysCommunicatedInYear).toBe(
+      inThisYear(monday, 5) + inThisYear(addDays(monday, 14), 2),
+    );
     expect(dash.body.inReviewCount).toBe(1);
     expect(dash.body.inReviewApproverName).toBe('Marina Duarte');
     expect(dash.body.nextUnavailability.startDate).toBe(monday);
